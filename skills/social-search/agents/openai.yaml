@@ -1,0 +1,4 @@
+interface:
+  display_name: "Social Search"
+  short_description: "调研 X 与小红书，核查原始证据并延续上次的搜索记录"
+  default_prompt: "使用 $social-search 继续上次的 X 和小红书调研，列出新增证据和变化。"
