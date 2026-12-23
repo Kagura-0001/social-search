@@ -120,13 +120,17 @@ def main():
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(
-            "social-search doctor | topics | memory --topic NAME COMMAND | pool --topic NAME --top FILE | backup NEW_FILE | restore SNAPSHOT"
+            "social-search doctor | mcp | topics | memory --topic NAME COMMAND | pool --topic NAME --top FILE | backup NEW_FILE | restore SNAPSHOT"
         )
         print(
             "Run social-search memory --help or social-search pool --help for details."
         )
         return 0
     command = args.pop(0)
+    if command == "mcp":
+        from stdio_memory import serve
+
+        return serve()
     if command == "doctor":
         return doctor()
     if command in ("backup", "restore"):

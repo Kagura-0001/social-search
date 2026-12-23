@@ -126,6 +126,53 @@ class Portable(unittest.TestCase):
         self.assertEqual(db.execute("pragma integrity_check").fetchone()[0], "ok")
         db.close()
 
+    def test_stdio_mcp_uses_the_same_database(self):
+        self.install()
+
+        def ask(method, **params):
+            req = dict(jsonrpc="2.0", id=1, method=method, params=params)
+            return json.loads(self.call(self.cmd, "mcp", data=json.dumps(req) + "\n"))[
+                "result"
+            ]
+
+        def run(name, **args):
+            return ask("tools/call", name=name, arguments=args)
+
+        self.assertEqual(len(ask("tools/list")["tools"]), 3)
+        self.assertEqual(json.loads(run("list_topics")["content"][0]["text"]), [])
+        self.assertFalse(self.db.exists())
+        r = dict(
+            topic="review",
+            url="https://example.org/item/1",
+            channel="summary",
+            summary="checked",
+        )
+        for status in ["new", "unchanged"]:
+            self.assertEqual(
+                json.loads(run("save_evidence", **r)["content"][0]["text"])["status"],
+                status,
+            )
+        self.assertEqual(
+            json.loads(self.call(self.cmd, "memory", "--topic", "review", "changes"))[
+                0
+            ]["summary"],
+            "checked",
+        )
+        self.assertTrue(run("save_evidence", **r, db="/tmp/not-permitted")["isError"])
+        self.assertTrue(run("read_changes", topic="review", limit=-1)["isError"])
+        self.assertEqual(
+            json.loads(
+                run("read_changes", topic="review", after=1)["content"][0]["text"]
+            ),
+            [],
+        )
+        self.assertEqual(
+            json.loads(run("read_changes", topic="review")["content"][0]["text"])[0][
+                "summary"
+            ],
+            "checked",
+        )
+
     def test_foreign_files_preserved(self):
         foreign = self.roots[-1]
         foreign.mkdir(parents=True)

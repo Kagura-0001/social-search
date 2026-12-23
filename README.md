@@ -51,6 +51,16 @@ Codex 的共享目录也可能被 agy 读取。两个入口指向相同文件。
 
 doctor 检查本地路径、链接和可选搜索客户端的帮助命令，不发起平台搜索，不验证在线登录。如果浏览器与 CLI 都不可用，仍能本地读写记录、整理用户给的材料。详细格式和示例见 [本地工具手册](skills/social-search/references/local.md)。
 
+## agy 的可选本地工具
+
+如果希望 agy 直接读写研究记忆，尤其是在无交互模式下，安装技能后可额外注册这个标准输入输出接口。先确认没有同名的其他服务。它和 CLI 使用同一个库，按 Agent 会话启动，无监听端口。仅对你愿意共享当前用户本地调研记录的客户端配置。
+
+```sh
+agy mcp add social_search "$HOME/.local/bin/social-search" mcp
+```
+
+新会话可调用 list_topics、read_changes 和 save_evidence。接口仅支持列主题、按主题分页读和新增单条证据，不能指定任意数据库路径、执行 shell 或访问网站。工具仍遵循客户端权限。无交互模式若需要放行，按实际任务选择本次会话所需的工具。不要全局关闭确认。移除此可选注册用 `agy mcp remove social_search`，请在卸载 CLI 前执行。
+
 ## 记忆迁移
 
 默认数据库 `~/.local/share/social-search/memory.sqlite3` 在第一次写入时创建，位于仓库之外。自定义位置可设 SOCIAL_SEARCH_DB 为绝对路径。三种工具的环境变量需一致。大多数情况下保持默认即可。
