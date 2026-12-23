@@ -4,12 +4,12 @@
 
 ## 新电脑安装
 
-支持 macOS、Linux 和 WSL 内的 Agent，需 Python 3.9+ 与符号链接。选一种来源。私有 GitHub 仓库需已授权的 GitHub CLI，首次可用 gh auth login。示例中的 OWNER 替换为仓库所属账号。
+支持 macOS、Linux 和 WSL 内的 Agent，需 Python 3.9+ 与符号链接。以下三种方式任选其一。公开仓库可直接用 Git 克隆，无需登录 GitHub。
 
-**GitHub 已有仓库时**
+**从 GitHub 安装**
 
 ```sh
-gh repo clone OWNER/social-search "$HOME/Developer/social-search"
+git clone https://github.com/Kagura-0001/social-search.git "$HOME/Developer/social-search"
 cd "$HOME/Developer/social-search"
 python3 install.py
 python3 install.py doctor
@@ -41,7 +41,7 @@ Codex 的共享目录也可能被 agy 读取。两个入口指向相同文件。
 
 ## 直接交给新电脑上的 Agent
 
-> 安装本仓库的 social-search 到本机的 Codex、agy 和 Claude Code。先检查 install.py 再运行 python3 install.py 和 python3 install.py doctor。不要重写已有技能或上传数据库。随后只读检查 social-search topics，告诉我哪些搜索工具和浏览器能力当前可用。
+> 请从 https://github.com/Kagura-0001/social-search 克隆并安装 social-search 到本机的 Codex、agy 和 Claude Code。先检查 install.py 再运行 python3 install.py 和 python3 install.py doctor。不要重写已有技能或上传数据库。随后只读检查 social-search topics，告诉我哪些搜索工具和浏览器能力当前可用。
 
 第一次可以对 Codex 说“用 social-search 调研 CUA，把证据和总结存入主题 cua，告诉我最新 checkpoint”。接着对 Claude Code 或 agy 说“用 social-search 读取主题 cua，继续上次调研，只汇报新增与变化”。相同系统用户、相同主题和相同数据库路径即可跨工具接力。此前的普通聊天不会自动进入记忆库。
 
@@ -74,4 +74,8 @@ doctor 检查本地路径、链接和可选搜索客户端的帮助命令，不�
 
 在 GitHub 克隆目录内执行 `git pull --ff-only`，三个客户端的技能链接会指向更新后的同一份代码。如安装路径有变，在原目录执行 `python3 install.py uninstall` 再移动和重装。卸载只移除指向本仓库的链接，保留数据。只想检查离线功能可运行 `python3 -B -m unittest discover -s tests -v`。测试使用模拟主目录，不依赖社交平台账号。
 
-本地 Git 仓库首次发布时，在确认需要上传的文件后使用 `gh repo create social-search --private --source=. --remote=origin --push`。从 bundle 克隆会把源文件路径记为 origin，发布时另取远端名称，例如 `--remote=github`。从 ZIP 解压的目录需要先初始化 Git 并提交选定源文件。不要把快照放进仓库。
+## 共享记忆验收
+
+让一个 Agent 在 `handoff-test` 主题写入一段新生成的公开测试文字，另外两个读取并复述，随后用原 Agent 检查新记录。不要将答案写在读取端的提示中。可通过 `~/.local/bin/social-search memory --topic handoff-test changes` 逐条核对。联通测试使用虚构数据即可，无需调用 X 或小红书账号。跨电脑转移只需要上面的记忆快照。
+
+Agent 可以在各自权限内使用浏览器。若这台机器没有可用的站内访问方式，本项目仍然可以整理已有材料。安装不会改变系统代理、浏览器安全选项或授权。
